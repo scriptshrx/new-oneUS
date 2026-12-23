@@ -21,7 +21,7 @@ export default function Home() {
       <DifferenceSection />
       <PipelineSection />
       <FounderSection />
-      <FoundingProgramSection />
+      {/* <FoundingProgramSection /> */}
       {/* <PricingSection /> */}
       <FooterSection />
     </main>
