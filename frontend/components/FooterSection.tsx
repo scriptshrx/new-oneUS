@@ -11,7 +11,7 @@ export default function FooterSection() {
 
   return (
     <>
-      <section className="bg-background py-20 sm:py-24">
+      {/* <section className="bg-background py-20 sm:py-24">
         <div className="mx-auto max-w-[720px] px-5 text-center sm:px-8">
           <h2 className="text-[36px] font-semibold leading-[1.15] tracking-[-0.03em] text-foreground sm:text-[48px]">
             See where your clinic is
@@ -38,7 +38,7 @@ export default function FooterSection() {
             </a>
           </p>
         </div>
-      </section>
+      </section> */}
 
       <footer className="bg-foreground text-background">
         <div className="mx-auto max-w-[1120px] px-5 py-14 sm:px-8">
