@@ -91,6 +91,8 @@ export default function AssessmentPreview() {
   const ratingsComplete = [8, 9, 10, 11, 12].every((id) => Number(answers[id]) >= 1 && Number(answers[id]) <= 5);
   const leakScore = answeredRatings.length ? Math.round((answeredRatings.reduce((sum, value) => sum + value, 0) / answeredRatings.length) * 20) : 0;
   const careScore = 100 - leakScore;
+  const leakColor = leakScore >= 70 ? '#d4524b' : leakScore >= 40 ? '#e49432' : '#3d805d';
+  const scoreCircleStyle = { '--score-fill': `${leakScore}%`, '--score-color': leakColor } as React.CSSProperties;
   const weeklyInquiries = inquiryEstimate[String(answers[4] || '0–5')];
   const share = bookingShare[String(answers[5] || 'Online booking only')];
   const ticket = ticketEstimate[String(answers[7] || 'Under $200')];
@@ -123,7 +125,7 @@ export default function AssessmentPreview() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <a href="/" className={styles.brand} aria-label="ScriptishRx home"><span className={styles.logo}>S</span><span>ScriptishRx</span></a>
+        <a href="/" className={styles.brand} aria-label="ScriptishRx home"><img src="/images/scriptishrx-logo.png" alt="" className={styles.logo} /></a>
         <span className={styles.previewBadge}>PREVIEW ONLY</span>
       </header>
 
@@ -145,7 +147,7 @@ export default function AssessmentPreview() {
           <section id="assessment-form" className={styles.formShell} aria-label="Assessment questions">
             <div className={styles.progressRow}>
               <div className={styles.progressCopy}>Step {activeStep + 1} of 5 · {steps[activeStep].label}</div>
-              <div className={styles.leakCircle} aria-label={`Current leak score ${leakScore}`}><strong>{leakScore}</strong><span>LEAK</span></div>
+              <div className={styles.leakCircle} style={scoreCircleStyle} aria-label={`Current leak score ${leakScore}`}><strong>{leakScore}</strong><span>LEAK</span></div>
               <div className={styles.progressTrack}><div style={{ width: `${stepProgress}%` }} /></div>
             </div>
             {activeStep === 2 && <p className={styles.instruction}>{steps[2].intro}</p>}
@@ -166,7 +168,7 @@ export default function AssessmentPreview() {
           <p className={styles.eyebrow}>YOUR RESULTS</p>
           <h1>Your Care Coordination Score: {careScore}/100</h1>
           <div className={styles.resultCard}>
-            <div className={styles.resultRing}><strong>{leakScore}</strong><span>LEAK SCORE</span></div>
+            <div className={styles.resultRing} style={scoreCircleStyle}><strong>{leakScore}</strong><span>LEAK SCORE</span></div>
             <p className={styles.estimateLabel}>Estimated first-visit revenue at stake</p>
             <p className={styles.money}>${monthlyRevenue}<small>/ month</small></p>
             <p className={styles.estimateText}>Estimate only, not a guarantee: {weeklyInquiries} after-hours/busy inquiries a week × {Math.round(share * 100)}% estimated booking share × ${ticket} average first visit × 4.3 weeks = ${monthlyRevenue}/month (about ${monthlyRevenue * 12}/year).</p>

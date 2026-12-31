@@ -20,7 +20,7 @@
   border-bottom: 1px solid var(--line);
 }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 750; font-size: 18px; text-decoration: none; }
-.logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: white; background: #2f6be5; font-size: 22px; font-style: italic; }
+.logo { display: block; width: 146px; height: 34px; object-fit: contain; object-position: left center; }
 .previewBadge { border: 1px solid #e8b9a9; color: #a94b35; background: #fff6f2; border-radius: 999px; padding: 8px 13px; font-size: 11px; font-weight: 800; letter-spacing: .12em; white-space: nowrap; }
 .hero, .formShell, .results { width: min(100% - 48px, 1000px); margin: 0 auto; }
 .hero { padding: clamp(50px, 8vw, 108px) 0 72px; }
@@ -39,7 +39,7 @@
 .progressCopy { color: var(--muted); font-size: clamp(20px, 2.8vw, 28px); }
 .progressTrack { grid-column: 1; height: 14px; overflow: hidden; border-radius: 999px; background: var(--line); }
 .progressTrack div { height: 100%; border-radius: inherit; background: var(--ink); transition: width .25s ease; }
-.leakCircle { grid-column: 2; grid-row: 1 / span 2; width: 112px; height: 112px; border: 13px solid var(--line); border-top-color: #428260; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.leakCircle { --ring-width: 13px; grid-column: 2; grid-row: 1 / span 2; width: 112px; height: 112px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(farthest-side, #fff calc(100% - var(--ring-width)), transparent calc(100% - var(--ring-width) + 1px)), conic-gradient(var(--score-color) var(--score-fill), var(--line) 0); }
 .leakCircle strong { font-size: 34px; line-height: 1; }
 .leakCircle span { margin-top: 4px; color: var(--muted); font-size: 13px; letter-spacing: .08em; }
 .instruction { margin: 0 0 26px; color: var(--muted); font-size: 24px; line-height: 1.5; }
@@ -67,7 +67,7 @@
 .results > .eyebrow { margin-bottom: 25px; }
 .results > h1 { font-size: clamp(42px, 7vw, 78px); }
 .resultCard { margin: 48px 0 30px; padding: clamp(26px, 5vw, 52px); border: 2px solid var(--line); border-radius: 28px; background: white; }
-.resultRing { width: 185px; height: 185px; border: 16px solid var(--line); border-top-color: #428260; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.resultRing { --ring-width: 16px; width: 185px; height: 185px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(farthest-side, #fff calc(100% - var(--ring-width)), transparent calc(100% - var(--ring-width) + 1px)), conic-gradient(var(--score-color) var(--score-fill), var(--line) 0); }
 .resultRing strong { font-size: 52px; }
 .resultRing span { color: var(--muted); font-size: 16px; letter-spacing: .06em; }
 .estimateLabel { margin: 40px 0 0; color: var(--muted); font-size: 23px; }
@@ -119,7 +119,7 @@
   .formShell { padding-top: 28px; }
   .progressRow { grid-template-columns: minmax(0,1fr) 88px; column-gap: 13px; row-gap: 15px; margin-bottom: 38px; }
   .progressCopy { font-size: 18px; }
-  .leakCircle { width: 86px; height: 86px; border-width: 10px; }
+  .leakCircle { --ring-width: 10px; width: 86px; height: 86px; }
   .leakCircle strong { font-size: 28px; }
   .leakCircle span { font-size: 10px; }
   .progressTrack { height: 12px; }
@@ -136,7 +136,7 @@
   .backButton { min-height: 68px; padding: 10px 17px; font-size: 18px; }
   .continueButton { min-height: 72px; font-size: 23px; border-radius: 20px; }
   .resultCard { margin-top: 32px; padding: 23px; border-radius: 23px; }
-  .resultRing { width: 155px; height: 155px; border-width: 14px; }
+  .resultRing { --ring-width: 14px; width: 155px; height: 155px; }
   .resultRing strong { font-size: 45px; }
   .estimateLabel { margin-top: 32px; font-size: 19px; }
   .money { font-size: 59px; }
