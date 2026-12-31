@@ -82,6 +82,9 @@ export default function AssessmentPreview() {
   const [answers, setAnswers] = useState<Answers>({});
   const [activeStep, setActiveStep] = useState(0);
   const [showResults, setShowResults] = useState(false);
+  const [showContact, setShowContact] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [consent, setConsent] = useState(false);
   const [contact, setContact] = useState({ name: '', practice: '', email: '', mobile: '', city: '' });
@@ -116,8 +119,38 @@ export default function AssessmentPreview() {
   const continueStep = () => {
     if (activeStep === 2 && !ratingsComplete) return;
     if (activeStep < 3) setActiveStep((step) => step + 1);
-    else setShowResults(true);
+    else setShowContact(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const submitAssessment = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!consent || isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError('');
+    try {
+      const response = await fetch('/assessment/email-score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contact,
+          answers,
+          leakScore,
+          careScore,
+          monthlyRevenue,
+          biggestPain,
+          consent,
+        }),
+      });
+      if (!response.ok) throw new Error('The score email could not be sent. Please try again later.');
+      setShowContact(false);
+      setShowResults(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setSubmitError('We could not send the score email. Your answers are still on this page. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const stepProgress = showResults ? 100 : ((activeStep + 1) / 5) * 100;
@@ -129,7 +162,7 @@ export default function AssessmentPreview() {
         <span className={styles.previewBadge}>PREVIEW ONLY</span>
       </header>
 
-      {!showResults ? (
+      {!showResults && !showContact ? (
         <>
           <section className={styles.hero}>
             <p className={styles.eyebrow}>SCRIPTISHRX · CARE COORDINATION ASSESSMENT</p>
@@ -163,10 +196,35 @@ export default function AssessmentPreview() {
             {activeStep === 2 && !ratingsComplete && <p className={styles.validationMessage} role="status">Please rate all five items before continuing.</p>}
           </section>
         </>
+      ) : showContact ? (
+        <section className={styles.results}>
+          <p className={styles.eyebrow}>PREVIEW ONLY · STEP 5 OF 5</p>
+          <h1>Where should we email your score?</h1>
+          <p className={styles.resultCopy}>Submit the existing contact form to see your Leak Score and email it to you. A copy of your details and score will also go to info@scriptishrx.com.</p>
+          <form className={styles.previewForm} onSubmit={submitAssessment}>
+            <h2>Your score will be emailed</h2>
+            <p className={styles.previewNote}>Preview only. This sends an email but does not save your details in this app or contact you by phone.</p>
+            <div className={styles.contactGrid}>
+              <label>Name *<input required maxLength={100} value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} autoComplete="name" /></label>
+              <label>Practice name *<input required maxLength={120} value={contact.practice} onChange={(event) => setContact({ ...contact, practice: event.target.value })} /></label>
+              <label>Work email *<input required type="email" maxLength={254} value={contact.email} onChange={(event) => setContact({ ...contact, email: event.target.value })} autoComplete="email" /></label>
+              <label>Mobile<input type="tel" maxLength={40} value={contact.mobile} onChange={(event) => setContact({ ...contact, mobile: event.target.value })} autoComplete="tel" /></label>
+              <label>City<input maxLength={100} value={contact.city} onChange={(event) => setContact({ ...contact, city: event.target.value })} autoComplete="address-level2" /></label>
+            </div>
+            <label className={styles.consent}><input required type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Email me my assessment results and score.</span></label>
+            <p className={styles.consentNote}>The box starts unticked. Your score and details are emailed to you and copied to info@scriptishrx.com. Read our <button type="button" className={styles.textLink} onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>.</p>
+            {submitError && <p className={styles.validationMessage} role="alert">{submitError}</p>}
+            <div className={styles.actions}>
+              <button type="button" className={styles.backButton} onClick={() => { setShowContact(false); setActiveStep(3); }}>← Back</button>
+              <button type="submit" className={styles.continueButton} disabled={!consent || isSubmitting}>{isSubmitting ? 'Sending…' : 'Email my score'}</button>
+            </div>
+          </form>
+        </section>
       ) : (
         <section className={styles.results}>
-          <p className={styles.eyebrow}>YOUR RESULTS</p>
-          <h1>Your Care Coordination Score: {careScore}/100</h1>
+          <p className={styles.eyebrow}>YOUR RESULTS · EMAILED</p>
+          <h1>Your Leak Score: {leakScore}/100</h1>
+          <p className={styles.resultCopy}>A higher Leak Score means more care coordination problems and more missed opportunity. Your Care Coordination Score is {careScore}/100.</p>
           <div className={styles.resultCard}>
             <div className={styles.resultRing} style={scoreCircleStyle}><strong>{leakScore}</strong><span>LEAK SCORE</span></div>
             <p className={styles.estimateLabel}>Estimated first-visit revenue at stake</p>
@@ -195,26 +253,12 @@ export default function AssessmentPreview() {
             <p>These assumptions need your approval before this score or estimate is used with visitors.</p>
           </section>
 
-          <section className={styles.previewForm}>
-            <h2>Preview only</h2>
-            <p className={styles.previewNote}>This form is a visual preview. Details stay in this page only and are not sent or saved.</p>
-            <div className={styles.contactGrid}>
-              <label>Name *<input value={contact.name} onChange={(event) => setContact({ ...contact, name: event.target.value })} autoComplete="name" /></label>
-              <label>Practice name *<input value={contact.practice} onChange={(event) => setContact({ ...contact, practice: event.target.value })} /></label>
-              <label>Work email *<input type="email" value={contact.email} onChange={(event) => setContact({ ...contact, email: event.target.value })} autoComplete="email" /></label>
-              <label>Mobile<input type="tel" value={contact.mobile} onChange={(event) => setContact({ ...contact, mobile: event.target.value })} autoComplete="tel" /></label>
-              <label>City<input value={contact.city} onChange={(event) => setContact({ ...contact, city: event.target.value })} autoComplete="address-level2" /></label>
-            </div>
-            <label className={styles.consent}><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Send me my results and a 2-minute demo of ScriptishRx handling a Sunday inquiry.</span></label>
-            <p className={styles.consentNote}>Consent is optional and starts unticked. In this preview, nothing will be sent even if selected. Read our <button type="button" className={styles.textLink} onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>.</p>
-            <button type="button" className={styles.reviewButton} disabled>Book a 20-min workflow review</button>
-            <p className={styles.previewNote}>Booking is not connected in this preview.</p>
-          </section>
-          <button className={styles.retake} onClick={() => { setAnswers({}); setShowResults(false); setActiveStep(0); setContact({ name: '', practice: '', email: '', mobile: '', city: '' }); setConsent(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Retake assessment</button>
+          <p className={styles.previewNote}>Preview only · your score was emailed to {contact.email} and copied to info@scriptishrx.com. Details are not stored by this app.</p>
+          <button className={styles.retake} onClick={() => { setAnswers({}); setShowResults(false); setShowContact(false); setActiveStep(0); setContact({ name: '', practice: '', email: '', mobile: '', city: '' }); setConsent(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Retake assessment</button>
         </section>
       )}
 
-      <footer className={styles.footer}>Preview only · Answers and contact details are not sent or saved.</footer>
+      <footer className={styles.footer}>Preview only · Contact details are emailed only after you choose “Email my score”; they are not stored by this app.</footer>
       {privacyOpen && <div className={styles.modalBackdrop} role="presentation" onClick={() => setPrivacyOpen(false)}><section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="privacy-title" onClick={(event) => event.stopPropagation()}><button className={styles.modalClose} onClick={() => setPrivacyOpen(false)} aria-label="Close privacy policy">×</button><h2 id="privacy-title">ScriptishRx Privacy Policy &amp; Terms of Service</h2><p>{privacyText}</p><button className={styles.backButton} onClick={() => setPrivacyOpen(false)}>Close</button></section></div>}
     </main>
   );
