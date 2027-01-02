@@ -85,6 +85,7 @@ export default function AssessmentPreview() {
   const [showContact, setShowContact] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [submitErrorCode, setSubmitErrorCode] = useState('');
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [consent, setConsent] = useState(false);
   const [contact, setContact] = useState({ name: '', practice: '', email: '', mobile: '', city: '' });
@@ -128,6 +129,8 @@ export default function AssessmentPreview() {
     if (!consent || isSubmitting) return;
     setIsSubmitting(true);
     setSubmitError('');
+    setSubmitErrorCode('');
+    let failureCode = 'NETWORK_ERROR';
     try {
       const response = await fetch('/assessment/email-score', {
         method: 'POST',
@@ -142,12 +145,20 @@ export default function AssessmentPreview() {
           consent,
         }),
       });
-      if (!response.ok) throw new Error('The score email could not be sent. Please try again later.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const code = typeof result.code === 'string' && /^[A-Z0-9_]+$/.test(result.code) ? result.code : 'EMAIL_REQUEST_FAILED';
+        failureCode = code;
+        setSubmitErrorCode(code);
+        throw new Error('The score email could not be sent. Please try again later.');
+      }
       setShowContact(false);
       setShowResults(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setSubmitError('We could not send the score email. Your answers are still on this page. Please try again.');
+      setSubmitErrorCode(failureCode);
+      console.warn(`[assessment-email] ${failureCode}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -213,7 +224,7 @@ export default function AssessmentPreview() {
             </div>
             <label className={styles.consent}><input required type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Email me my assessment results and score.</span></label>
             <p className={styles.consentNote}>The box starts unticked. Your score and details are emailed to you and copied to info@scriptishrx.com. Read our <button type="button" className={styles.textLink} onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>.</p>
-            {submitError && <p className={styles.validationMessage} role="alert">{submitError}</p>}
+            {submitError && <p className={styles.validationMessage} role="alert">{submitError}<small style={{ display: 'block', marginTop: 6 }}>Error code: {submitErrorCode || 'NETWORK_ERROR'}</small></p>}
             <div className={styles.actions}>
               <button type="button" className={styles.backButton} onClick={() => { setShowContact(false); setActiveStep(3); }}>← Back</button>
               <button type="submit" className={styles.continueButton} disabled={!consent || isSubmitting}>{isSubmitting ? 'Sending…' : 'Email my score'}</button>
