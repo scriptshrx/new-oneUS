@@ -211,7 +211,7 @@ export default function AssessmentPreview() {
         <section className={styles.results}>
           <p className={styles.eyebrow}>PREVIEW ONLY · STEP 5 OF 5</p>
           <h1>Where should we email your score?</h1>
-          <p className={styles.resultCopy}>Submit the existing contact form to see your Leak Score and email it to you. A copy of your details and score will also go to info@scriptishrx.com.</p>
+          <p className={styles.resultCopy}>Submit the existing contact form to see your Leak Score and email it to you. A copy of your details and score will also go to support@scriptishrx.net.</p>
           <form className={styles.previewForm} onSubmit={submitAssessment}>
             <h2>Your score will be emailed</h2>
             <p className={styles.previewNote}>Preview only. This sends an email but does not save your details in this app or contact you by phone.</p>
@@ -223,7 +223,7 @@ export default function AssessmentPreview() {
               <label>City<input maxLength={100} value={contact.city} onChange={(event) => setContact({ ...contact, city: event.target.value })} autoComplete="address-level2" /></label>
             </div>
             <label className={styles.consent}><input required type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /><span>Email me my assessment results and score.</span></label>
-            <p className={styles.consentNote}>The box starts unticked. Your score and details are emailed to you and copied to info@scriptishrx.com. Read our <button type="button" className={styles.textLink} onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>.</p>
+            <p className={styles.consentNote}>Your score and details are emailed to you and copied to support@scriptishrx.net. Read our <button type="button" className={styles.textLink} onClick={() => setPrivacyOpen(true)}>Privacy Policy</button>.</p>
             {submitError && <p className={styles.validationMessage} role="alert">{submitError}<small style={{ display: 'block', marginTop: 6 }}>Error code: {submitErrorCode || 'NETWORK_ERROR'}</small></p>}
             <div className={styles.actions}>
               <button type="button" className={styles.backButton} onClick={() => { setShowContact(false); setActiveStep(3); }}>← Back</button>
@@ -264,7 +264,8 @@ export default function AssessmentPreview() {
             <p>These assumptions need your approval before this score or estimate is used with visitors.</p>
           </section>
 
-          <p className={styles.previewNote}>Preview only · your score was emailed to {contact.email} and copied to info@scriptishrx.com. Details are not stored by this app.</p>
+          <p className={styles.previewNote}>Preview only · your score was emailed to {contact.email} and copied to support@scriptishrx.net. Details are not stored by this app.</p>
+          <a className={styles.reviewButton} href="https://calendly.com/scriptishrx" target="_blank" rel="noopener noreferrer">Book a 20-min workflow review</a>
           <button className={styles.retake} onClick={() => { setAnswers({}); setShowResults(false); setShowContact(false); setActiveStep(0); setContact({ name: '', practice: '', email: '', mobile: '', city: '' }); setConsent(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Retake assessment</button>
         </section>
       )}

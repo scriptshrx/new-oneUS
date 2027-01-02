@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
-const sender = { address: 'info@scriptishrx.com', name: 'Scriptishrx' };
-const recipientCopy = 'info@scriptishrx.com';
+const sender = { address: 'support@scriptishrx.net', name: 'Scriptishrx' };
+const recipientCopy = 'support@scriptishrx.net';
 const requestCounts = new Map<string, { count: number; startedAt: number }>();
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS = 5;
